@@ -1,0 +1,15 @@
+.git
+.github
+**/.env
+**/.env.*
+**/.npmrc
+node_modules
+dist
+.astro
+.output
+.cache
+.temp
+coverage
+dev-dist
+decap-users.yml
+*.log

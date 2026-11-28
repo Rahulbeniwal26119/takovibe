@@ -1,0 +1,44 @@
+name: Publish Astro frontend image
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Log in to GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and publish
+        shell: bash
+        env:
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL || 'https://backend.takovibe.com' }}
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_GOOGLE_CLIENT_ID }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          PUBLIC_ENABLE_MOBILE_DOCK: ${{ vars.PUBLIC_ENABLE_MOBILE_DOCK }}
+        run: |
+          image="ghcr.io/rahulbeniwal26119/takovibe-frontend:${GITHUB_SHA:0:7}"
+          docker build --progress=plain \
+            --build-arg PUBLIC_API_URL \
+            --build-arg PUBLIC_GOOGLE_CLIENT_ID \
+            --build-arg PUBLIC_TURNSTILE_SITE_KEY \
+            --build-arg PUBLIC_ENABLE_MOBILE_DOCK \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$image" .
+          docker push "$image"
