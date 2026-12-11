@@ -13,7 +13,7 @@ const pillars = [
     points: [
       "No price, no subscription, no watermark, no ads.",
       "No account to create and nothing to sign in to.",
-      "Every feature is included: pen, mirroring, shortcut bar.",
+      "Every feature is included: pen, sound, mirroring, one-window mode.",
       "Open source under the GPL, so it stays free.",
     ],
   },
@@ -24,7 +24,7 @@ const pillars = [
       "Connect the USB cable and the second screen appears.",
       "No USB debugging, developer mode or drivers.",
       "Pair once with a PIN; it reconnects by itself after that.",
-      "Switch between extend and mirror without reconnecting.",
+      "Your windows go back onto the tablet when it reconnects.",
     ],
   },
   {
@@ -65,6 +65,22 @@ const features = [
     text: "Picture, touch and pen travel encrypted with AES-256-GCM, with fresh keys every session, over both Wi-Fi and USB.",
   },
   {
+    title: "Turn it upright",
+    text: "Hold the tablet upright and the screen turns tall with it, great for a terminal, code or long documents. Turn it back and it goes wide again.",
+  },
+  {
+    title: "Show one window",
+    text: "Put just one window on the tablet, like presenter notes, a video call or a document. Pick it from previews; it stays where it is on your computer.",
+  },
+  {
+    title: "Sound on the tablet",
+    text: "Play the computer's sound through the tablet's speakers with one tap. Works when extending and mirroring; your usual speaker comes back when you stop.",
+  },
+  {
+    title: "Windows come back",
+    text: "Unplug the tablet and plug it back in: the windows that were on it return to the same place and size. Part of the optional GNOME Helper.",
+  },
+  {
     title: "Feels immediate",
     text: "The cursor travels separately from the video, and the tablet decodes every frame at full speed, so typing and scrolling keep up.",
   },
@@ -84,8 +100,8 @@ const steps = [
     text: "Plug in a USB cable, or pick your computer from the Wi-Fi list. Type the PIN shown on the computer once.",
   },
   {
-    title: "Extend or mirror",
-    text: "Choose Extend for a separate screen or Mirror for the same picture. Change it any time from the ⚙ menu.",
+    title: "Extend, mirror or one window",
+    text: "Choose Extend for a separate screen, Mirror for the same picture, or One window. Change it any time from the ⚙ menu.",
   },
 ];
 
@@ -105,6 +121,17 @@ const shots = [
     src: "/extendx/android-start.png",
     alt: "ExtendX Android start screen listing a computer over USB and Wi-Fi",
     caption: "Connect over USB or Wi-Fi from the Android app.",
+  },
+  {
+    src: "/extendx/android-window-picker.jpg",
+    alt: "The window picker on an Android tablet, with previews of the computer's open windows",
+    caption: "Show one window: pick it from previews of your open windows.",
+  },
+  {
+    src: "/extendx/android-portrait-terminal.jpg",
+    alt: "Tablet held upright showing a full-height terminal on a portrait extended display",
+    caption: "Hold it upright for a tall screen, perfect for a terminal.",
+    tall: true,
   },
 ];
 
@@ -137,18 +164,26 @@ const faqs = [
   },
   {
     q: "Can I switch between extend and mirror while connected?",
-    a: "Yes. Tap ⚙ on the device and choose Mode. The picture switches in a moment, without pairing again.",
+    a: "Yes. Tap ⚙ on the device and choose Mode: Extend, Mirror or One window. The picture switches in a moment, without pairing again.",
+  },
+  {
+    q: "Can I hear the computer's sound on the tablet?",
+    a: "Yes. Tap ⚙ on the device and choose Sound, then This device. The computer's sound plays on the tablet until you switch back or disconnect.",
+  },
+  {
+    q: "What is GNOME Helper, and do I need it?",
+    a: "A small GNOME extension that comes with ExtendX, nothing extra to download. It keeps the pointer visible on GNOME 50 (Ubuntu 26.04), puts windows back when the tablet reconnects, and lists windows for One window mode. Turn it on with one click in the ExtendX window on your computer, then log out and back in once. It's optional but recommended.",
   },
 ];
 ---
 
 <Layout
   title="ExtendX: free second screen for Linux with your Android tablet"
-  description="Free and open source: turn an Android tablet into a sharp, smooth second monitor for GNOME on Wayland. Plug in over USB or use Wi-Fi. Extend or mirror, touch and pen pressure, encrypted. No account, no ads."
+  description="Free and open source: turn an Android tablet into a sharp, smooth second monitor for GNOME on Wayland. Plug in over USB or use Wi-Fi. Extend, mirror or show one window, with touch, pen pressure and sound. Encrypted. No account, no ads."
   image="/extendx/hero.jpg"
   type="website"
   author="Rahul Beniwal"
-  tags={["ExtendX", "second monitor", "Android tablet", "Linux", "GNOME", "Wayland", "screen mirroring", "pen pressure"]}
+  tags={["ExtendX", "second monitor", "Android tablet", "Linux", "GNOME", "Wayland", "screen mirroring", "pen pressure", "portrait mode", "tablet audio"]}
   canonical="https://extendx.takovibe.com/"
 >
   <main class="extendx overflow-hidden bg-[#f4f7f8] text-slate-900 dark:bg-[#0b1114] dark:text-slate-100">
@@ -161,7 +196,7 @@ const faqs = [
             Your tablet, as a second Linux screen. Free.
           </h1>
           <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-            Plug in your Android tablet and it becomes a sharp, smooth second monitor in seconds. Extend or mirror, with touch and pen. No account, no ads, no subscription.
+            Plug in your Android tablet and it becomes a sharp, smooth second monitor in seconds. Extend, mirror or show one window, with touch, pen and sound. No account, no ads, no subscription.
           </p>
           <ul class="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
             {["100% free", "No account", "Plug in and go", "Encrypted"].map((b) => (
@@ -264,7 +299,7 @@ const faqs = [
         <h2 class="mt-4 max-w-3xl text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">Real screenshots from a Lenovo tablet.</h2>
         <div class="mt-10 grid gap-6 md:grid-cols-2">
           {shots.map((s) => (
-            <figure class={`extendx-shot ${s.wide ? "md:col-span-2" : ""}`}>
+            <figure class={`extendx-shot ${s.wide ? "md:col-span-2" : ""} ${s.tall ? "extendx-shot-tall" : ""}`}>
               <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
               <figcaption class="px-1 pt-3 text-sm text-slate-600 dark:text-slate-400">{s.caption}</figcaption>
             </figure>
@@ -530,6 +565,13 @@ const faqs = [
   :global(.dark) .extendx-shot img {
     border-color: rgba(255, 255, 255, 0.08);
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .extendx-shot-tall img {
+    width: auto;
+    max-width: 100%;
+    max-height: 34rem;
+    margin: 0 auto;
   }
 
   .extendx-step {
