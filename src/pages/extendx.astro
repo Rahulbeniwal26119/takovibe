@@ -1,0 +1,546 @@
+---
+export const prerender = true;
+
+import Layout from "../layouts/Layout.astro";
+
+const repo = "https://github.com/Rahulbeniwal26119/extendx";
+const latest = `${repo}/releases/latest`;
+
+const pillars = [
+  {
+    kicker: "Free",
+    title: "Free. Not a trial.",
+    points: [
+      "No price, no subscription, no watermark, no ads.",
+      "No account to create and nothing to sign in to.",
+      "Every feature is included: pen, mirroring, shortcut bar.",
+      "Open source under the GPL, so it stays free.",
+    ],
+  },
+  {
+    kicker: "Seamless",
+    title: "Plug in. It just works.",
+    points: [
+      "Connect the USB cable and the second screen appears.",
+      "No USB debugging, developer mode or drivers.",
+      "Pair once with a PIN; it reconnects by itself after that.",
+      "Switch between extend and mirror without reconnecting.",
+    ],
+  },
+  {
+    kicker: "Quality",
+    title: "Sharp, smooth and quick.",
+    points: [
+      "Up to your device's full resolution and refresh rate, including 90 and 120 Hz screens.",
+      "Typing feels immediate: 7 ms decode on our test tablet.",
+      "Pen with real pressure and tilt, for handwriting and drawing.",
+      "Encrypted end to end, over Wi-Fi and USB.",
+    ],
+  },
+];
+
+const features = [
+  {
+    title: "Extend your desktop",
+    text: "Add a real second monitor with its own resolution and position. Arrange it in Settings → Displays and drag windows onto it.",
+  },
+  {
+    title: "Or mirror it",
+    text: "Show the same picture as your main screen and control it by touch. Switch between extend and mirror at any time, without reconnecting.",
+  },
+  {
+    title: "USB cable or Wi-Fi",
+    text: "Plug in a data cable for the lowest delay, or connect over your local network. No USB debugging or developer mode needed.",
+  },
+  {
+    title: "Pen with pressure",
+    text: "Draw and write with pressure and tilt, hover, and use the eraser end. Your palm is ignored while you draw. Tested with Xournal++.",
+  },
+  {
+    title: "Shortcut bar",
+    text: "Ctrl, Shift, Alt and Super, plus Undo, Redo and Esc, on the edge of the screen. Tap once for the next touch, hold to lock.",
+  },
+  {
+    title: "Encrypted",
+    text: "Picture, touch and pen travel encrypted with AES-256-GCM, with fresh keys every session, over both Wi-Fi and USB.",
+  },
+  {
+    title: "Feels immediate",
+    text: "The cursor travels separately from the video, and the tablet decodes every frame at full speed, so typing and scrolling keep up.",
+  },
+  {
+    title: "Private and open source",
+    text: "No account, no cloud, no internet connection. Pair once with a six-digit PIN. Free under the GPL-3.0-or-later licence.",
+  },
+];
+
+const steps = [
+  {
+    title: "Install both apps",
+    text: "Install the Android app on your tablet or phone, and the .deb package on your Linux computer.",
+  },
+  {
+    title: "Connect and pair",
+    text: "Plug in a USB cable, or pick your computer from the Wi-Fi list. Type the PIN shown on the computer once.",
+  },
+  {
+    title: "Extend or mirror",
+    text: "Choose Extend for a separate screen or Mirror for the same picture. Change it any time from the ⚙ menu.",
+  },
+];
+
+const shots = [
+  {
+    src: "/extendx/android-pen-xournalpp.jpg",
+    alt: "Handwriting with pen pressure in Xournal++ on an Android tablet used as a second screen",
+    caption: "Write and draw with a pen, with pressure. Xournal++ on the extended display.",
+    wide: true,
+  },
+  {
+    src: "/extendx/android-display.jpg",
+    alt: "Linux desktop windows on the Android tablet's extended display",
+    caption: "A separate screen for docs, chat or a terminal.",
+  },
+  {
+    src: "/extendx/android-start.png",
+    alt: "ExtendX Android start screen listing a computer over USB and Wi-Fi",
+    caption: "Connect over USB or Wi-Fi from the Android app.",
+  },
+];
+
+const requirements = [
+  { label: "Computer", value: "Linux with GNOME on Wayland. The .deb is for Ubuntu 24.04+ and Debian 13+ (amd64)." },
+  { label: "Device", value: "Any Android phone or tablet running Android 7.0 or newer." },
+  { label: "Connection", value: "A USB cable that carries data, or both devices on the same Wi-Fi network." },
+];
+
+const faqs = [
+  {
+    q: "Is ExtendX free?",
+    a: "Yes, completely. There is no paid version, trial, subscription, ad or account. Every feature is included, and because it's open source it stays free.",
+  },
+  {
+    q: "Does it work on X11, KDE or Windows?",
+    a: "Not yet. ExtendX uses GNOME's own screen-sharing and remote-desktop features on Wayland. Reports from other setups are welcome on GitHub.",
+  },
+  {
+    q: "Do I need USB debugging or developer mode?",
+    a: "No. Over USB, ExtendX uses Android's accessory mode. Your computer asks you to approve the device the first time.",
+  },
+  {
+    q: "Which drawing apps work with the pen?",
+    a: "We tested handwriting and drawing in Xournal++. Krita, GIMP, Inkscape and Rnote also read pen pressure and should work the same way.",
+  },
+  {
+    q: "Is my screen sent securely?",
+    a: "Yes. Everything after pairing is encrypted with AES-256-GCM and new keys every session. The PIN also confirms nobody is intercepting the connection.",
+  },
+  {
+    q: "Can I switch between extend and mirror while connected?",
+    a: "Yes. Tap ⚙ on the device and choose Mode. The picture switches in a moment, without pairing again.",
+  },
+];
+---
+
+<Layout
+  title="ExtendX: free second screen for Linux with your Android tablet"
+  description="Free and open source: turn an Android tablet into a sharp, smooth second monitor for GNOME on Wayland. Plug in over USB or use Wi-Fi. Extend or mirror, touch and pen pressure, encrypted. No account, no ads."
+  image="/extendx/hero.jpg"
+  type="website"
+  author="Rahul Beniwal"
+  tags={["ExtendX", "second monitor", "Android tablet", "Linux", "GNOME", "Wayland", "screen mirroring", "pen pressure"]}
+  canonical="https://extendx.takovibe.com/"
+>
+  <main class="extendx overflow-hidden bg-[#f4f7f8] text-slate-900 dark:bg-[#0b1114] dark:text-slate-100">
+    <section class="relative">
+      <div class="extendx-glow" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto grid max-w-[1440px] gap-12 px-5 pb-16 pt-20 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-12 lg:pb-24 lg:pt-28">
+        <div>
+          <p class="extendx-kicker text-teal-700 dark:text-teal-300">ExtendX · Free and open source</p>
+          <h1 class="mt-5 text-[clamp(2.6rem,6vw,4.8rem)] font-black leading-[0.98] tracking-[-0.03em]">
+            Your tablet, as a second Linux screen. Free.
+          </h1>
+          <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
+            Plug in your Android tablet and it becomes a sharp, smooth second monitor in seconds. Extend or mirror, with touch and pen. No account, no ads, no subscription.
+          </p>
+          <ul class="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
+            {["100% free", "No account", "Plug in and go", "Encrypted"].map((b) => (
+              <li class="extendx-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+                {b}
+              </li>
+            ))}
+          </ul>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={latest} data-download="apk" class="extendx-action extendx-action-primary" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"></path></svg>
+              Download for Android
+            </a>
+            <a href={latest} data-download="deb" class="extendx-action extendx-action-secondary" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"></path></svg>
+              Download for Linux
+            </a>
+            <a href={repo} class="extendx-action extendx-action-ghost" rel="noopener">View on GitHub</a>
+          </div>
+          <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
+            <span data-release-version>Latest release</span> · Android 7+ and GNOME on Wayland · Free forever
+          </p>
+        </div>
+        <figure class="extendx-hero-shot">
+          <img
+            src="/extendx/hero.jpg"
+            width="1400"
+            height="747"
+            alt="ExtendX desktop app beside an Android tablet used as a second Linux monitor"
+            fetchpriority="high"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <section id="setup-video" class="px-5 pb-16 sm:px-8 sm:pb-24 lg:px-12">
+      <div class="mx-auto max-w-[1200px] text-center">
+        <p class="extendx-kicker text-teal-700 dark:text-teal-300">Watch the setup</p>
+        <h2 class="mt-4 text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">From download to second screen in 40 seconds.</h2>
+        <video
+          class="extendx-video mt-10"
+          controls
+          muted
+          playsinline
+          preload="metadata"
+          poster="/extendx/extendx-setup-poster.jpg"
+          width="1920"
+          height="1080"
+          aria-label="ExtendX setup walkthrough: download, install, plug in, enter the PIN, then extend or mirror and draw with a pen"
+        >
+          <source src="/extendx/extendx-setup.mp4" type="video/mp4" />
+          <a href="/extendx/extendx-setup.mp4">Download the setup video</a>
+        </video>
+      </div>
+    </section>
+
+    <section id="why" class="border-y border-slate-200 bg-white px-5 py-16 dark:border-white/10 dark:bg-[#0f171b] sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto max-w-[1440px]">
+        <p class="extendx-kicker text-teal-700 dark:text-teal-300">Why ExtendX</p>
+        <h2 class="mt-4 max-w-3xl text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">Free, seamless, and made to feel like a real monitor.</h2>
+        <div class="mt-10 grid gap-6 lg:grid-cols-3">
+          {pillars.map((p) => (
+            <article class="extendx-pillar">
+              <p class="extendx-kicker text-teal-700 dark:text-teal-300">{p.kicker}</p>
+              <h3 class="mt-4 text-2xl font-black">{p.title}</h3>
+              <ul class="mt-5 grid gap-3">
+                {p.points.map((pt) => (
+                  <li class="flex gap-3 text-[0.95rem] leading-6 text-slate-600 dark:text-slate-300">
+                    <svg class="extendx-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto max-w-[1440px]">
+        <p class="extendx-kicker text-teal-700 dark:text-teal-300">Features</p>
+        <h2 class="mt-4 max-w-3xl text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">Everything included. Nothing locked.</h2>
+        <div class="mt-10 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-white/10 dark:bg-white/10 sm:grid-cols-2 xl:grid-cols-4">
+          {features.map((f, i) => (
+            <article class="bg-white p-6 dark:bg-[#111a1e]">
+              <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="mt-6 text-xl font-bold">{f.title}</h3>
+              <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-400">{f.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="border-y border-slate-200 bg-white px-5 py-16 dark:border-white/10 dark:bg-[#0f171b] sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto max-w-[1440px]">
+        <p class="extendx-kicker text-teal-700 dark:text-teal-300">See it working</p>
+        <h2 class="mt-4 max-w-3xl text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">Real screenshots from a Lenovo tablet.</h2>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          {shots.map((s) => (
+            <figure class={`extendx-shot ${s.wide ? "md:col-span-2" : ""}`}>
+              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
+              <figcaption class="px-1 pt-3 text-sm text-slate-600 dark:text-slate-400">{s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="get-started" class="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto grid max-w-[1440px] gap-12 lg:grid-cols-[1fr_1fr]">
+        <div>
+          <p class="extendx-kicker text-teal-700 dark:text-teal-300">Get started</p>
+          <h2 class="mt-4 text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">Three steps, about a minute.</h2>
+          <ol class="mt-10 grid gap-4">
+            {steps.map((s, i) => (
+              <li class="flex gap-5 rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#111a1e]">
+                <span class="extendx-step">{i + 1}</span>
+                <div>
+                  <h3 class="text-lg font-bold">{s.title}</h3>
+                  <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <p class="extendx-kicker text-teal-700 dark:text-teal-300">Requirements</p>
+          <h2 class="mt-4 text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">What you need.</h2>
+          <dl class="mt-10 grid gap-4">
+            {requirements.map((r) => (
+              <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#111a1e]">
+                <dt class="extendx-kicker text-slate-500 dark:text-slate-400">{r.label}</dt>
+                <dd class="mt-2 leading-7">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-5 text-sm leading-6 text-slate-500 dark:text-slate-400">
+            Install the Linux package with <code class="rounded bg-slate-200 px-1.5 py-0.5 text-slate-800 dark:bg-white/10 dark:text-slate-200">sudo apt install ./extendx_*_amd64.deb</code>. On Android, open the APK and allow installs from that source when asked.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="border-t border-slate-200 bg-white px-5 py-16 dark:border-white/10 dark:bg-[#0f171b] sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto max-w-4xl">
+        <p class="extendx-kicker text-teal-700 dark:text-teal-300">FAQ</p>
+        <h2 class="mt-4 text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">Questions people ask.</h2>
+        <div class="mt-10 divide-y divide-slate-200 border-y border-slate-200 dark:divide-white/10 dark:border-white/10">
+          {faqs.map((f) => (
+            <details class="group py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold">
+                {f.q}
+                <span class="text-2xl font-light text-teal-700 transition-transform group-open:rotate-45 dark:text-teal-300" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-3 leading-7 text-slate-600 dark:text-slate-400">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+      <div class="mx-auto grid max-w-[1440px] gap-8 rounded-2xl bg-[#0f2a2e] p-8 text-white sm:p-12 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div>
+          <h2 class="text-4xl font-black leading-tight tracking-[-0.02em] sm:text-5xl">A second screen, for free, in a minute.</h2>
+          <p class="mt-4 max-w-2xl leading-7 text-teal-100/80">
+            Install the app on your tablet and the package on your computer, then plug in. No account, no payment, nothing to configure.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={latest} data-download="apk" class="extendx-action extendx-action-light" rel="noopener">Download for Android</a>
+          <a href={latest} data-download="deb" class="extendx-action extendx-action-outline" rel="noopener">Download for Linux</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script define:vars={{ repo }}>
+  // Point every download button at the newest release's file. A click downloads
+  // it in this tab and opens the release page in a new one. If GitHub can't be
+  // reached, the buttons stay plain links to the latest release page.
+  const api = repo.replace("https://github.com/", "https://api.github.com/repos/") + "/releases/latest";
+  const pick = {
+    apk: (n) => n.toLowerCase().endsWith(".apk"),
+    deb: (n) => n.endsWith("_amd64.deb"),
+  };
+
+  fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((release) => {
+      const assets = release.assets || [];
+      document.querySelectorAll("[data-release-version]").forEach((el) => {
+        el.textContent = `Version ${release.tag_name.replace(/^v/, "")}`;
+      });
+      document.querySelectorAll("a[data-download]").forEach((a) => {
+        const asset = assets.find((x) => pick[a.dataset.download]?.(x.name));
+        if (!asset) return;
+        a.href = asset.browser_download_url;
+        a.dataset.release = release.html_url;
+        a.title = `Download ${asset.name}`;
+      });
+    })
+    .catch(() => {});
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[data-release]");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    window.open(a.dataset.release, "_blank", "noopener");
+  });
+</script>
+
+<style>
+  .extendx-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    background: #0b1114;
+    box-shadow: 0 30px 80px rgba(15, 42, 46, 0.25);
+  }
+
+  .extendx-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 118, 110, 0.25);
+    background: rgba(20, 184, 166, 0.08);
+    padding: 0.35rem 0.8rem;
+    color: #115e59;
+  }
+
+  :global(.dark) .extendx-badge {
+    border-color: rgba(94, 234, 212, 0.25);
+    color: #99f6e4;
+  }
+
+  .extendx-badge svg,
+  .extendx-tick {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .extendx-tick {
+    margin-top: 0.25rem;
+    color: #0f766e;
+  }
+
+  :global(.dark) .extendx-tick {
+    color: #5eead4;
+  }
+
+  .extendx-pillar {
+    border-radius: 1rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: #f4f7f8;
+    padding: 1.75rem;
+  }
+
+  :global(.dark) .extendx-pillar {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: #111a1e;
+  }
+
+  .extendx-kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .extendx-glow {
+    position: absolute;
+    inset: -20% -10% auto auto;
+    width: 70rem;
+    height: 50rem;
+    background: radial-gradient(closest-side, rgba(20, 184, 166, 0.22), transparent 70%);
+    pointer-events: none;
+  }
+
+  .extendx-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 999px;
+    padding: 0.85rem 1.3rem;
+    font-size: 0.92rem;
+    font-weight: 800;
+    transition: 180ms ease;
+  }
+
+  .extendx-action svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .extendx-action:hover {
+    transform: translateY(-2px);
+  }
+
+  .extendx-action-primary {
+    background: #0f766e;
+    color: #fff;
+  }
+
+  .extendx-action-primary:hover {
+    background: #115e59;
+  }
+
+  .extendx-action-secondary {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  :global(.dark) .extendx-action-secondary {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .extendx-action-ghost {
+    border: 1px solid rgba(15, 23, 42, 0.15);
+    color: inherit;
+  }
+
+  :global(.dark) .extendx-action-ghost {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .extendx-action-light {
+    background: #fff;
+    color: #0f2a2e;
+  }
+
+  .extendx-action-outline {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+  }
+
+  .extendx-hero-shot img,
+  .extendx-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 30px 80px rgba(15, 42, 46, 0.18);
+  }
+
+  :global(.dark) .extendx-hero-shot img,
+  :global(.dark) .extendx-shot img {
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .extendx-step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: #0f766e;
+    color: #fff;
+    font-weight: 800;
+  }
+</style>

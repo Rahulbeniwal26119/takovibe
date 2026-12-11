@@ -19,6 +19,7 @@ interface Props {
     no_footer?: boolean;
     no_header?: boolean;
     minimal?: boolean;
+    canonical?: string;
 }
 
 const {
@@ -34,9 +35,10 @@ const {
     no_footer = false,
     no_header = false,
     minimal = false,
+    canonical,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const canonicalURL = canonical ? new URL(canonical) : new URL(Astro.url.pathname, Astro.site);
 
 // Prepare structured data
 const structuredData = {
