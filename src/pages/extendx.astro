@@ -5,6 +5,7 @@ import Layout from "../layouts/Layout.astro";
 
 const repo = "https://github.com/Rahulbeniwal26119/extendx";
 const latest = `${repo}/releases/latest`;
+const windowsGuide = `${repo}/blob/main/docs/WINDOWS.md`;
 
 const pillars = [
   {
@@ -13,7 +14,7 @@ const pillars = [
     points: [
       "No price, no subscription, no watermark, no ads.",
       "No account to create and nothing to sign in to.",
-      "Every feature is included: pen, sound, mirroring, one-window mode.",
+      "Every feature is included: pen, sound, mirroring, one window, and your phone on the computer.",
       "Open source under the GPL, so it stays free.",
     ],
   },
@@ -81,12 +82,12 @@ const features = [
     text: "Unplug the tablet and plug it back in: the windows that were on it return to the same place and size. Part of the optional GNOME Helper.",
   },
   {
-    title: "Feels immediate",
-    text: "The cursor travels separately from the video, and the tablet decodes every frame at full speed, so typing and scrolling keep up.",
+    title: "Your phone on the computer",
+    text: "The other way round: your phone or tablet's screen in a window on Ubuntu, with its sound, at full resolution. Click, scroll and type on it with the computer's mouse and keyboard.",
   },
   {
-    title: "Private and open source",
-    text: "No account, no cloud, no internet connection. Pair once with a six-digit PIN. Free under the GPL-3.0-or-later licence.",
+    title: "Windows preview",
+    text: "A Windows 10/11 installer is in preview. Mirroring works out of the box; extending works once a free virtual display driver is installed.",
   },
 ];
 
@@ -100,8 +101,8 @@ const steps = [
     text: "Plug in a USB cable, or pick your computer from the Wi-Fi list. Type the PIN shown on the computer once.",
   },
   {
-    title: "Extend, mirror or one window",
-    text: "Choose Extend for a separate screen, Mirror for the same picture, or One window. Change it any time from the ⚙ menu.",
+    title: "Pick what you want",
+    text: "Choose Extend for a separate screen, Mirror for the same picture, or One window from the ⚙ menu. Or choose Show this device on the computer to put the tablet's screen in a window there.",
   },
 ];
 
@@ -113,14 +114,21 @@ const shots = [
     wide: true,
   },
   {
+    src: "/extendx/desktop-device-window.webp",
+    alt: "An Android tablet's home screen in a window on the Ubuntu desktop, with Back, Home and Recent apps buttons in its title bar",
+    caption: "The other way round: your tablet's screen in a window on Ubuntu, used with the mouse and keyboard.",
+    wide: true,
+  },
+  {
     src: "/extendx/android-display.jpg",
     alt: "Linux desktop windows on the Android tablet's extended display",
     caption: "A separate screen for docs, chat or a terminal.",
   },
   {
     src: "/extendx/android-start.png",
-    alt: "ExtendX Android start screen listing a computer over USB and Wi-Fi",
-    caption: "Connect over USB or Wi-Fi from the Android app.",
+    alt: "ExtendX Android start screen with the Extend, Mirror and Show this device on the computer modes, and a computer on the USB cable",
+    caption: "Pick a mode and connect over USB or Wi-Fi from the Android app.",
+    tall: true,
   },
   {
     src: "/extendx/android-window-picker.jpg",
@@ -136,7 +144,7 @@ const shots = [
 ];
 
 const requirements = [
-  { label: "Computer", value: "Linux with GNOME on Wayland. The .deb is for Ubuntu 24.04+ and Debian 13+ (amd64)." },
+  { label: "Computer", value: "Linux with GNOME on Wayland. The .deb is for Ubuntu 24.04+ and Debian 13+ (amd64). Showing your phone on the computer needs Ubuntu. Windows 10/11 (x64) has a preview." },
   { label: "Device", value: "Any Android phone or tablet running Android 7.0 or newer." },
   { label: "Connection", value: "A USB cable that carries data, or both devices on the same Wi-Fi network." },
 ];
@@ -147,8 +155,8 @@ const faqs = [
     a: "Yes, completely. There is no paid version, trial, subscription, ad or account. Every feature is included, and because it's open source it stays free.",
   },
   {
-    q: "Does it work on X11, KDE or Windows?",
-    a: "Not yet. ExtendX uses GNOME's own screen-sharing and remote-desktop features on Wayland. Reports from other setups are welcome on GitHub.",
+    q: "Does it work on Windows, X11 or KDE?",
+    a: "Windows 10/11 has a preview installer: mirroring works on its own, and extending works with a free virtual display driver. Pen pressure, sound and one-window mode are GNOME only for now. X11 and KDE aren't supported yet; reports from other setups are welcome on GitHub.",
   },
   {
     q: "Do I need USB debugging or developer mode?",
@@ -171,6 +179,10 @@ const faqs = [
     a: "Yes. Tap ⚙ on the device and choose Sound, then This device. The computer's sound plays on the tablet until you switch back or disconnect.",
   },
   {
+    q: "Can I use my phone from the computer?",
+    a: "Yes, on Ubuntu. Choose Show this device on the computer in the Android app: its screen opens in a window, with its sound. Click to tap, scroll, and type with the computer's keyboard after turning on ExtendX in the device's Accessibility settings once. Press F11 for full screen. For the sharpest picture, install gstreamer1.0-gtk4 and gstreamer1.0-libav.",
+  },
+  {
     q: "What is GNOME Helper, and do I need it?",
     a: "A small GNOME extension that comes with ExtendX, nothing extra to download. It keeps the pointer visible on GNOME 50 (Ubuntu 26.04), puts windows back when the tablet reconnects, and lists windows for One window mode. Turn it on with one click in the ExtendX window on your computer, then log out and back in once. It's optional but recommended.",
   },
@@ -179,11 +191,11 @@ const faqs = [
 
 <Layout
   title="ExtendX: free second screen for Linux with your Android tablet"
-  description="Free and open source: turn an Android tablet into a sharp, smooth second monitor for GNOME on Wayland. Plug in over USB or use Wi-Fi. Extend, mirror or show one window, with touch, pen pressure and sound. Encrypted. No account, no ads."
+  description="Free and open source: turn an Android tablet into a sharp, smooth second monitor for GNOME on Wayland. Plug in over USB or use Wi-Fi. Extend, mirror or show one window, with touch, pen pressure and sound, or show your phone in a window on the computer. Encrypted. No account, no ads."
   image="/extendx/hero.jpg"
   type="website"
   author="Rahul Beniwal"
-  tags={["ExtendX", "second monitor", "Android tablet", "Linux", "GNOME", "Wayland", "screen mirroring", "pen pressure", "portrait mode", "tablet audio"]}
+  tags={["ExtendX", "second monitor", "Android tablet", "Linux", "GNOME", "Wayland", "Windows", "screen mirroring", "phone on computer", "pen pressure", "portrait mode", "tablet audio"]}
   canonical="https://extendx.takovibe.com/"
 >
   <main class="extendx overflow-hidden bg-[#f4f7f8] text-slate-900 dark:bg-[#0b1114] dark:text-slate-100">
@@ -196,7 +208,7 @@ const faqs = [
             Your tablet, as a second Linux screen. Free.
           </h1>
           <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-            Plug in your Android tablet and it becomes a sharp, smooth second monitor in seconds. Extend, mirror or show one window, with touch, pen and sound. No account, no ads, no subscription.
+            Plug in your Android tablet and it becomes a sharp, smooth second monitor in seconds. Extend, mirror or show one window, with touch, pen and sound. Or turn it round and use your phone from the computer. No account, no ads, no subscription.
           </p>
           <ul class="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
             {["100% free", "No account", "Plug in and go", "Encrypted"].map((b) => (
@@ -218,7 +230,7 @@ const faqs = [
             <a href={repo} class="extendx-action extendx-action-ghost" rel="noopener">View on GitHub</a>
           </div>
           <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
-            <span data-release-version>Latest release</span> · Android 7+ and GNOME on Wayland · Free forever
+            <span data-release-version>Latest release</span> · Android 7+ and GNOME on Wayland · <a href={windowsGuide} class="underline decoration-dotted underline-offset-4 hover:text-teal-700 dark:hover:text-teal-300" rel="noopener">Windows preview</a> · Free forever
           </p>
         </div>
         <figure class="extendx-hero-shot">
@@ -337,7 +349,7 @@ const faqs = [
             ))}
           </dl>
           <p class="mt-5 text-sm leading-6 text-slate-500 dark:text-slate-400">
-            Install the Linux package with <code class="rounded bg-slate-200 px-1.5 py-0.5 text-slate-800 dark:bg-white/10 dark:text-slate-200">sudo apt install ./extendx_*_amd64.deb</code>. On Android, open the APK and allow installs from that source when asked.
+            Install the Linux package with <code class="rounded bg-slate-200 px-1.5 py-0.5 text-slate-800 dark:bg-white/10 dark:text-slate-200">sudo apt install ./extendx_*_amd64.deb</code>. To show your phone on the computer, also install <code class="rounded bg-slate-200 px-1.5 py-0.5 text-slate-800 dark:bg-white/10 dark:text-slate-200">gstreamer1.0-gtk4 gstreamer1.0-libav</code>. On Android, open the APK and allow installs from that source when asked.
           </p>
         </div>
       </div>
