@@ -18,8 +18,8 @@ const coreFeatures = [
     text: "Both formats support progress, themes, selection actions, highlights, notes, and a direct document URL.",
   },
   {
-    title: "Kumi beside the text",
-    text: "Ask Kumi about a selected passage, translate it, or unpack a dense paragraph without leaving the page.",
+    title: "Send to Note",
+    text: "Send a selected passage into a Tako note, with a link back to the exact page it came from.",
   },
   {
     title: "Highlights with notes",
@@ -59,16 +59,16 @@ const flow = [
   { label: "Import", text: "Drop an EPUB or PDF into the shelf." },
   { label: "Organize", text: "Move books into folders that match how you study." },
   { label: "Read", text: "Use quiet typography, paper themes, and progress memory." },
-  { label: "Ask Kumi", text: "Select text for explanation, translation, or highlighting." },
+  { label: "Highlight", text: "Select text to highlight it or send it to a note." },
 ];
 ---
 
 <Layout
-  title="Vellora - EPUB and PDF reader with Kumi"
-  description="Vellora is a standalone EPUB and PDF reader with folders, local-first storage, highlights, progress memory, typography controls, and Kumi beside the text."
+  title="Vellora - EPUB and PDF reader"
+  description="Vellora is a standalone EPUB and PDF reader with folders, local-first storage, highlights, progress memory, and typography controls."
   type="website"
   author="Rahul Beniwal"
-  tags={["Vellora", "EPUB reader", "PDF reader", "Kumi", "book folders", "highlights"]}
+  tags={["Vellora", "EPUB reader", "PDF reader", "book folders", "highlights"]}
   no_footer={true}
 >
   <main class="vellora-page overflow-hidden bg-[#f8f1e5] text-stone-950 dark:bg-[#181510] dark:text-stone-50">
@@ -90,12 +90,12 @@ const flow = [
             <span></span><span></span><span></span><span></span><span></span>
           </div>
           <div class="selection-pill">
-            <span>Ask</span><span>Translate</span><span>Highlight</span>
+            <span>Highlight</span><span>Note</span><span>Send</span>
           </div>
         </div>
-        <div class="kumi-panel">
-          <strong>Kumi</strong>
-          <p>What does this passage imply?</p>
+        <div class="note-panel">
+          <strong>Highlight note</strong>
+          <p>Come back to this argument in chapter 4.</p>
           <span></span>
         </div>
       </div>
@@ -106,7 +106,7 @@ const flow = [
           Vellora
         </h1>
         <p class="mt-7 max-w-2xl text-lg leading-8 text-stone-700 dark:text-stone-300 sm:text-xl sm:leading-9">
-          A standalone EPUB and PDF reader with folders, highlights, progress memory, and Kumi reading beside you.
+          A standalone EPUB and PDF reader with folders, highlights, notes, and progress memory.
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
           <a href="/reader" class="vellora-action vellora-action-primary">
@@ -240,7 +240,7 @@ const flow = [
 
   .shelf,
   .page-preview,
-  .kumi-panel {
+  .note-panel {
     position: absolute;
     border: 1px solid rgba(124, 91, 50, 0.2);
     background: rgba(255, 250, 242, 0.72);
@@ -363,7 +363,7 @@ const flow = [
     color: #fffaf2;
   }
 
-  .kumi-panel {
+  .note-panel {
     right: clamp(1rem, 5vw, 4rem);
     bottom: 16%;
     width: min(18rem, 32vw);
@@ -371,7 +371,7 @@ const flow = [
     padding: 1rem;
   }
 
-  .kumi-panel strong {
+  .note-panel strong {
     color: #6f522e;
     font-family: "JetBrains Mono", monospace;
     font-size: 0.75rem;
@@ -379,14 +379,14 @@ const flow = [
     text-transform: uppercase;
   }
 
-  .kumi-panel p {
+  .note-panel p {
     margin-top: 0.75rem;
     color: #3f3428;
     font-weight: 700;
     line-height: 1.45;
   }
 
-  .kumi-panel span {
+  .note-panel span {
     display: block;
     margin-top: 0.9rem;
     height: 0.45rem;
@@ -397,7 +397,7 @@ const flow = [
 
   :global(.dark) .shelf,
   :global(.dark) .page-preview,
-  :global(.dark) .kumi-panel {
+  :global(.dark) .note-panel {
     border-color: rgba(255, 255, 255, 0.1);
     background: rgba(33, 29, 24, 0.72);
     box-shadow: 0 26px 90px rgba(0, 0, 0, 0.28);
@@ -427,8 +427,8 @@ const flow = [
     color: #181510;
   }
 
-  :global(.dark) .kumi-panel strong,
-  :global(.dark) .kumi-panel p {
+  :global(.dark) .note-panel strong,
+  :global(.dark) .note-panel p {
     color: #e7cfa5;
   }
 
@@ -447,7 +447,7 @@ const flow = [
       width: 28rem;
     }
 
-    .kumi-panel {
+    .note-panel {
       right: 1rem;
       width: 15rem;
     }

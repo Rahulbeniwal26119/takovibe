@@ -12,7 +12,7 @@ books, sketches and notes stay on your machine unless you choose otherwise.
 
 | Tool | What it does | Page |
 | --- | --- | --- |
-| **Vellora** | EPUB and PDF reader with folders, highlights, progress memory, typography controls and Kumi, an AI reading assistant beside the text. Works without an account | [`/vellora`](https://takovibe.com/vellora) |
+| **Vellora** | EPUB and PDF reader with folders, highlights, progress memory, typography controls and Send to Note. Works without an account | [`/vellora`](https://takovibe.com/vellora) |
 | **Sketch Notes** | Spatial notes with drawing (Excalidraw), PDF import, version history, thumbnails and links back to the source | `/notes` |
 | **Flashcards** | Cards made from your notes, reviewed on a spaced-repetition schedule (FSRS) | `/review` |
 | **Tasks** | Daily task manager with natural-language capture, checklists, tags, priorities and carry-over | `/tasks` |

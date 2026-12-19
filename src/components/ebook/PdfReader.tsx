@@ -3,6 +3,7 @@ import React, {
     useCallback,
     useEffect,
     useImperativeHandle,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -128,6 +129,19 @@ const PdfReader = forwardRef<PdfReaderHandle, PdfReaderProps>(function PdfReader
         observer.observe(el);
         return () => observer.disconnect();
     }, [zoomPercent]);
+
+    // A page zoomed wider than the reader scrolls sideways; keep the view on
+    // its middle whenever the page size changes, so zooming stays centered.
+    const recenterPendingRef = useRef(false);
+    const centerHorizontally = useCallback(() => {
+        const el = scrollRef.current;
+        if (el) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2);
+    }, []);
+    useLayoutEffect(() => {
+        centerHorizontally();
+        // The canvas may finish at its new size after this layout; center again then.
+        recenterPendingRef.current = true;
+    }, [centerHorizontally, pageWidth]);
 
     const computeWindow = useCallback(() => {
         const el = scrollRef.current;
@@ -279,7 +293,11 @@ const PdfReader = forwardRef<PdfReaderHandle, PdfReaderProps>(function PdfReader
         if (first && first.offsetHeight > 0) {
             setEstPageHeight((prev) => (Math.abs(prev - first.offsetHeight) > 4 ? first.offsetHeight : prev));
         }
-    }, []);
+        if (recenterPendingRef.current) {
+            recenterPendingRef.current = false;
+            centerHorizontally();
+        }
+    }, [centerHorizontally]);
 
     const pages = useMemo(() => Array.from({ length: numPages }, (_, i) => i), [numPages]);
 
@@ -305,7 +323,7 @@ const PdfReader = forwardRef<PdfReaderHandle, PdfReaderProps>(function PdfReader
                         Could not render this PDF.
                     </div>
                 }
-                className="mx-auto flex w-full max-w-5xl flex-col items-center gap-4 px-2 py-4 sm:px-5"
+                className="flex w-max min-w-full flex-col items-center gap-4 px-2 py-4 sm:px-5"
             >
                 {pages.map((index) => {
                     const inWindow = index >= visible.start && index <= visible.end;

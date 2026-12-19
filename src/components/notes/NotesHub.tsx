@@ -460,7 +460,7 @@ export default function NotesHub() {
                         <div>
                             <div className="mb-2 flex items-center gap-2 text-xs font-bold text-orange-700 dark:text-orange-400"><Grid2X2 className="h-3.5 w-3.5" /> Workspace overview</div>
                             <h1 className="font-display text-3xl font-bold tracking-[-0.04em] text-stone-950 dark:text-white sm:text-4xl">Your spatial notes</h1>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-500 dark:text-neutral-400">Pin PDFs beside sketches and cards, highlight evidence, then ask Kumi across the selected context.</p>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-500 dark:text-neutral-400">Pin PDFs beside sketches and cards, highlight evidence, and turn what matters into flashcards.</p>
                         </div>
                         <div className="inline-flex self-start rounded-xl border border-stone-200 bg-white p-1 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
                             <button onClick={() => changeView('mine')} className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition ${view === 'mine' ? 'bg-stone-900 text-white shadow-sm dark:bg-white dark:text-neutral-950' : 'text-stone-500 hover:text-stone-900 dark:text-neutral-400 dark:hover:text-white'}`}><Lock className="h-3.5 w-3.5" /> My notes</button>

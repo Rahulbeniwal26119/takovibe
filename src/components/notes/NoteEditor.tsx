@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CaptureUpdateAction, Excalidraw, WelcomeScreen, MainMenu, getSceneVersion, convertToExcalidrawElements, sceneCoordsToViewportCoords } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
-import { ArrowLeft, Loader2, Cloud, CloudOff, History, Lock, Unlock, Wand2, X, Play, Code, Sparkles, Trash2, AlertTriangle, ListTodo, Image as ImageIcon, PanelRightOpen, Share2, Shapes, Maximize2, Minimize2, Command, FilePlus2, TextSelect, Inbox, Layers, Sigma, MoreHorizontal, Repeat, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Loader2, Cloud, CloudOff, History, Lock, Unlock, Wand2, X, Play, Code, Code2, Trash2, AlertTriangle, ListTodo, Image as ImageIcon, Share2, Shapes, Maximize2, Minimize2, Command, FilePlus2, TextSelect, Inbox, Layers, Sigma, MoreHorizontal, Repeat, Sun, Moon } from 'lucide-react';
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
 import { fetchWithAuth } from '../../utils/api';
 import { showToast } from '../../utils/toast';
 import { createTask } from '../../lib/taskApi';
-import drwnioLib from '../../data/libraries/drwnio.json';
-import systemDesignLib from '../../data/libraries/system-design.json';
+import { loadNoteLibraryItems } from '../../data/libraries';
 import { NoteEditorSidebar } from './NoteEditorSidebar';
 import SpatialPdfNode, { type SpatialHighlight, type WorkspaceChunk } from '../workspace/SpatialPdfNode';
 import { getSpatialPdf, saveSpatialPdf } from '../../lib/spatialPdfStore';
@@ -60,20 +59,8 @@ const GlobalStyles = () => (
     `}</style>
 );
 
-const initialLibraryItems = [
-    ...(drwnioLib.library || []),
-    ...(systemDesignLib.library || [])
-];
-
 interface NoteEditorProps {
     noteId?: string;
-}
-
-interface PassageContext {
-    elementId: string;
-    filename: string;
-    page: number;
-    text: string;
 }
 
 interface FocusedPaperAnchor {
@@ -253,8 +240,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
     // Mermaid Modal State
     const [isMermaidModalOpen, setIsMermaidModalOpen] = useState(false);
     const [mermaidCode, setMermaidCode] = useState("graph TD\n    A[Start] --> B{Is it working?}\n    B -->|Yes| C[Great!]\n    B -->|No| D[Debug]");
-    const [aiPrompt, setAiPrompt] = useState("");
-    const [isGeneratingAI, setIsGeneratingAI] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isDeletingNote, setIsDeletingNote] = useState(false);
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -297,8 +282,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
     const [isResizing, setIsResizing] = useState(false);
     const [selectionMessage, setSelectionMessage] = useState<string | null>(null);
     const [selectionCoords, setSelectionCoords] = useState<{ x: number, y: number } | null>(null);
-    const [pendingKumiMessage, setPendingKumiMessage] = useState<string | null>(null);
-    const [selectedCards, setSelectedCards] = useState<string[]>([]);
     const [flashcardDraft, setFlashcardDraft] = useState<FlashcardDraft | null>(null);
     const [isRecallOpen, setIsRecallOpen] = useState(false);
     const [recallBadge, setRecallBadge] = useState(0);
@@ -307,8 +290,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
     // A formula being converted or edited; `targetElementId` is set when an
     // existing formula is updated in place, `anchorElementId` when converting an image.
     const [mathRequest, setMathRequest] = useState<(MathDialogRequest & { targetElementId: string | null; anchorElementId: string | null }) | null>(null);
-    const [selectedPdfIds, setSelectedPdfIds] = useState<string[]>([]);
-    const [selectedPassage, setSelectedPassage] = useState<PassageContext | null>(null);
     const [pdfChunks, setPdfChunks] = useState<Record<string, WorkspaceChunk[]>>({});
     const [pdfHighlights, setPdfHighlights] = useState<Record<string, SpatialHighlight[]>>({});
     const [isAddingPdf, setIsAddingPdf] = useState(false);
@@ -321,7 +302,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
     const [focusedPaperAnchor, setFocusedPaperAnchor] = useState<FocusedPaperAnchor | null>(null);
     const lastMousePos = useRef({ x: 0, y: 0 });
     const pdfInputRef = useRef<HTMLInputElement>(null);
-    const selectionFingerprintRef = useRef('');
     const nativePdfTextLayerFingerprintRef = useRef('');
     const hasNativePdfTextPagesRef = useRef(false);
 
@@ -1176,7 +1156,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
         return excalidrawAPI.getSceneElements().filter((element: any) => selectedIds[element.id] && !element.isDeleted);
     };
 
-    const openAiDiagram = () => {
+    const openMermaidDialog = () => {
         if (!isAuthenticated) {
             window.location.href = `/login?next=${window.location.pathname}`;
             return;
@@ -1188,7 +1168,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
         setIsMermaidModalOpen(true);
     };
 
-    const toggleCompanion = () => {
+    const toggleCodeLab = () => {
         const becomingOpen = !isSidebarOpen;
         if (becomingOpen) {
             setSidebarWidth(Math.min(Math.max(window.innerWidth * 0.44, 460), 720));
@@ -1583,33 +1563,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                 }
             }
         }
-        // Keep text cards and pinned PDFs available as contextual AI sources.
         const selectedIds = Object.keys(appState.selectedElementIds || {}).filter((id) => appState.selectedElementIds[id]);
-        const selectionFingerprint = selectedIds.slice().sort().join('|');
-        if (selectionFingerprint !== selectionFingerprintRef.current) {
-            selectionFingerprintRef.current = selectionFingerprint;
-            const elementsById = new Map(elements.map((element: any) => [element.id, element]));
-            const textIds = new Set<string>();
-            const nextPdfIds = new Set<string>();
-            selectedIds.forEach((id) => {
-                const element: any = elementsById.get(id);
-                if (!element) return;
-                if (element.type === 'text') textIds.add(id);
-                if (element.type === 'embeddable' && element.customData?.spatialPdfId) nextPdfIds.add(id);
-                if (element.type === 'image' && element.customData?.pdfDocumentId) {
-                    nextPdfIds.add(element.customData.pdfDocumentId);
-                }
-                element.boundElements?.forEach((bound: any) => {
-                    if (bound.type === 'text') textIds.add(bound.id);
-                });
-            });
-            setSelectedCards(
-                Array.from(textIds)
-                    .map((id) => (elementsById.get(id) as any)?.text)
-                    .filter((text): text is string => Boolean(text?.trim())),
-            );
-            setSelectedPdfIds(Array.from(nextPdfIds));
-        }
 
         // Resizing past the opposite corner mirrors an image; for a formula that
         // only ever produces unreadable text, so undo the flip once the drag ends.
@@ -1664,7 +1618,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
             setImageSelectionChip((prev) => (prev ? null : prev));
         }
 
-        // Handle selection for "Ask Kumi" - only update if actually changed
+        // Track selected text for the flashcard action - only update if actually changed
         if (selectedIds.length > 0) {
             const selectedElements = elements.filter((el: any) => appState.selectedElementIds[el.id]);
             const textElements = selectedElements.filter((el: any) => el.type === 'text' || (el.text && el.text.trim() !== ''));
@@ -2009,40 +1963,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
         }
     };
 
-
-    const handleAIGenerate = async () => {
-        if (!aiPrompt.trim()) return;
-        setIsGeneratingAI(true);
-        try {
-            const res = await fetch('/api/ai/diagram', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: aiPrompt })
-            });
-
-            if (!res.ok) throw new Error("Failed to generate");
-
-            const reader = res.body?.getReader();
-            const decoder = new TextDecoder();
-            let result = '';
-
-            if (reader) {
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    const chunk = decoder.decode(value, { stream: true });
-                    result += chunk;
-                    // Live update the code block
-                    setMermaidCode(result);
-                }
-            }
-        } catch (e) {
-            console.error(e);
-            showToast("Failed to generate diagram", "error");
-        } finally {
-            setIsGeneratingAI(false);
-        }
-    };
 
     const handleImageUpload = async (file: File) => {
         if (!file || !excalidrawAPI) return;
@@ -2504,8 +2424,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
             delete next[elementId];
             return next;
         });
-        setSelectedPdfIds((current) => current.filter((id) => id !== elementId));
-        setSelectedPassage((current) => current?.elementId === elementId ? null : current);
         setFocusedPaperAnchor((current) => current?.elementId === elementId ? null : current);
         setHasUnsavedChanges(true);
     }, [excalidrawAPI, isReadOnly]);
@@ -2522,22 +2440,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                 readOnly={isReadOnly}
                 highlights={pdfHighlights[element.id] || element.customData?.highlights || []}
                 onHighlightsChange={updatePdfHighlights}
-                onSelection={(value) => {
-                    setSelectedPassage(
-                        value
-                            ? {
-                                  elementId: value.elementId,
-                                  filename: value.filename,
-                                  page: value.selection.page,
-                                  text: value.selection.text,
-                              }
-                            : null,
-                    );
-                    if (value) {
-                        setSidebarWidth(Math.min(Math.max(window.innerWidth * 0.44, 460), 720));
-                        setIsSidebarOpen(true);
-                    }
-                }}
                 onTextChunks={updatePdfChunks}
                 onToggleLock={togglePdfLock}
                 onRemove={removeSpatialPdf}
@@ -2547,11 +2449,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
             />
         );
     }, [deconstructPaper, deconstructingPdfIds, focusedPaperAnchor, isReadOnly, pdfHighlights, removeSpatialPdf, togglePdfLock, updatePdfChunks, updatePdfHighlights]);
-
-    const activePdfChunks = useMemo(() => {
-        const ids = selectedPdfIds.length > 0 ? selectedPdfIds : Object.keys(pdfChunks);
-        return ids.flatMap((id) => pdfChunks[id] || []);
-    }, [pdfChunks, selectedPdfIds]);
 
     const handleCanvasPointerUp = useCallback((_activeTool: any, pointerState: any) => {
         if (!excalidrawAPI) return;
@@ -2579,20 +2476,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
     return (
         <div ref={workspaceRef} className="flex h-screen flex-col bg-[#efede9] text-stone-950 dark:bg-neutral-950 dark:text-neutral-50">
             {isPdfTextSelectionMode && (
-                <NativePdfTextLayer
-                    pages={nativePdfTextLayers}
-                    onSelect={(selection) => {
-                        setSelectedPdfIds([selection.documentId]);
-                        setSelectedPassage({
-                            elementId: selection.elementId,
-                            filename: selection.filename,
-                            page: selection.page,
-                            text: selection.text,
-                        });
-                        setSidebarWidth(Math.min(Math.max(window.innerWidth * 0.44, 460), 720));
-                        setIsSidebarOpen(true);
-                    }}
-                />
+                <NativePdfTextLayer pages={nativePdfTextLayers} />
             )}
             {/* SaaS workspace header */}
             {!isImmersive && <header className="relative z-20 flex h-16 shrink-0 items-center gap-2 border-b border-stone-200 bg-[#fbfaf8]/95 px-2.5 shadow-[0_1px_2px_rgba(28,25,23,0.03)] backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-4">
@@ -2671,7 +2555,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                     {/* Create */}
                     {!isReadOnly && (
                         <>
-                            <NoteToolbarButton label="AI diagram" icon={<Wand2 />} onClick={openAiDiagram} title="Generate editable shapes from a prompt" />
+                            <NoteToolbarButton label="Mermaid" icon={<Wand2 />} onClick={openMermaidDialog} title="Turn Mermaid code into editable shapes" />
                             <NoteToolbarButton label="Math" icon={<Sigma />} onClick={() => void openMathDialog()} disabled={isLoading} preserveSelection title="Insert LaTeX, or select an image of a formula to convert it" />
                             <NoteToolbarButton label="Image" icon={<ImageIcon />} onClick={() => document.getElementById('custom-image-upload-standalone')?.click()} title="Insert an image" />
                             <NoteToolbarButton
@@ -2688,7 +2572,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
 
                     {/* Read */}
                     {!isReadOnly && (
-                        <NoteToolbarButton label="Companion" icon={<PanelRightOpen />} onClick={toggleCompanion} active={isSidebarOpen} title="AI reading companion beside the canvas" />
+                        <NoteToolbarButton label="Code lab" icon={<Code2 />} onClick={toggleCodeLab} active={isSidebarOpen} title="Code lab beside the canvas" />
                     )}
                     <NoteToolbarButton
                         label="PDF text"
@@ -2801,10 +2685,10 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                                 setIsSidebarOpen(becomingOpen);
                             }}
                             className={`inline-flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-bold transition ${isSidebarOpen ? 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300' : 'text-stone-600 hover:bg-stone-100 hover:text-orange-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-orange-300'}`}
-                            title="Toggle reading companion"
+                            title="Toggle code lab"
                         >
-                            <PanelRightOpen className="h-4 w-4" />
-                            <span className="hidden sm:inline">Companion</span>
+                            <Code2 className="h-4 w-4" />
+                            <span className="hidden sm:inline">Code lab</span>
                         </button>
                         <button
                             onClick={() => setIsCommandMenuOpen(true)}
@@ -2868,9 +2752,9 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                                 appState: { ...drawingData.appState, viewBackgroundColor: "#ffffff" },
                                 files: drawingData.files,
                                 scrollToContent: true,
-                                libraryItems: initialLibraryItems as any
+                                libraryItems: loadNoteLibraryItems()
                             } : {
-                                libraryItems: initialLibraryItems as any
+                                libraryItems: loadNoteLibraryItems()
                             }}
                             onChange={(elements, appState, files) => handleChange(elements, appState, files)}
                             onPointerUp={handleCanvasPointerUp}
@@ -2943,23 +2827,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                             className="fixed z-[999] flex items-center overflow-hidden rounded-xl bg-stone-900 text-sm font-bold text-white shadow-2xl animate-in zoom-in-50 duration-200 dark:bg-white dark:text-stone-900"
                         >
                             <button
-                                onClick={() => {
-                                    const message = `Explain this: "${selectionMessage}"`;
-                                    setPendingKumiMessage(message);
-                                    setSidebarWidth(window.innerWidth / 2);
-                                    setIsSidebarOpen(true);
-                                    // Fallback event for when it's already open
-                                    window.dispatchEvent(new CustomEvent('ask-kumi', {
-                                        detail: { message }
-                                    }));
-                                    setSelectionMessage(null);
-                                }}
-                                className="flex items-center gap-2 whitespace-nowrap bg-orange-600 px-3.5 py-2 text-white transition hover:bg-orange-700 active:scale-95"
-                            >
-                                <Sparkles className="h-4 w-4" />
-                                Analyze with AI
-                            </button>
-                            <button
                                 onMouseDown={(event) => event.preventDefault()}
                                 onClick={() => {
                                     openFlashcardComposer();
@@ -2997,20 +2864,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                         >
                             <NoteEditorSidebar
                                 onClose={() => setIsSidebarOpen(false)}
-                                initialChatMessage={pendingKumiMessage || undefined}
-                                onMessageProcessed={() => setPendingKumiMessage(null)}
                                 isAuthenticated={isAuthenticated}
-                                workspaceChunks={activePdfChunks}
-                                selectedCards={selectedCards}
-                                selectedPassage={selectedPassage ? {
-                                    text: selectedPassage.text,
-                                    filename: selectedPassage.filename,
-                                    page: selectedPassage.page,
-                                } : null}
-                                onClearPassage={() => setSelectedPassage(null)}
-                                onImportPdf={!isReadOnly ? () => pdfInputRef.current?.click() : undefined}
-                                isAddingPdf={isAddingPdf}
-                                pdfImportProgress={pdfImportProgress}
                             />
                         </div>
                     </>
@@ -3039,7 +2893,7 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                             </button>
                             <button onClick={() => { setIsCommandMenuOpen(false); setIsMermaidModalOpen(true); }} disabled={isReadOnly} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-neutral-900">
                                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-orange-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-orange-400"><Wand2 className="h-4 w-4" /></span>
-                                <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800 dark:text-neutral-100">Generate a diagram</span><span className="block text-[11px] text-stone-400">Create editable shapes from a prompt</span></span>
+                                <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800 dark:text-neutral-100">Mermaid to diagram</span><span className="block text-[11px] text-stone-400">Turn Mermaid code into editable shapes</span></span>
                             </button>
 
                             <p className="px-2 pb-1.5 pt-3 text-[10px] font-bold uppercase tracking-[0.15em] text-stone-400">Workflow</p>
@@ -3072,8 +2926,8 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
                                 <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800 dark:text-neutral-100">Version history</span><span className="block text-[11px] text-stone-400">Save a version, or roll this canvas back</span></span>
                             </button>
                             <button onClick={() => { setIsCommandMenuOpen(false); const becomingOpen = !isSidebarOpen; if (becomingOpen) setSidebarWidth(Math.min(Math.max(window.innerWidth * 0.44, 460), 720)); setIsSidebarOpen(becomingOpen); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-stone-50 dark:hover:bg-neutral-900">
-                                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"><PanelRightOpen className="h-4 w-4" /></span>
-                                <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800 dark:text-neutral-100">{isSidebarOpen ? 'Close reading companion' : 'Open reading companion'}</span><span className="block text-[11px] text-stone-400">Research, Kumi, and experiments beside the canvas</span></span>
+                                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"><Code2 className="h-4 w-4" /></span>
+                                <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800 dark:text-neutral-100">{isSidebarOpen ? 'Close code lab' : 'Open code lab'}</span><span className="block text-[11px] text-stone-400">Run code experiments beside the canvas</span></span>
                             </button>
                             <button onClick={() => { setIsCommandMenuOpen(false); void togglePublic(); }} disabled={isReadOnly} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-neutral-900">
                                 <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">{isPublic ? <Lock className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}</span>
@@ -3228,32 +3082,6 @@ const NoteEditorInner: React.FC<NoteEditorProps> = ({ noteId }) => {
 
                             {/* Modal Body */}
                             <div className="p-6 flex-1 overflow-y-auto flex flex-col gap-6">
-
-                                {/* AI Section */}
-                                <div className="bg-orange-50 dark:bg-orange-500/10 p-4 rounded-lg border border-orange-100 dark:border-orange-500/20">
-                                    <label className="text-sm font-bold text-neutral-950 dark:text-white mb-2 flex items-center gap-2">
-                                        <Sparkles className="w-4 h-4 text-orange-500" />
-                                        Describe your diagram
-                                    </label>
-                                    <div className="flex gap-2">
-                                        <input
-                                            type="text"
-                                            value={aiPrompt}
-                                            onChange={(e) => setAiPrompt(e.target.value)}
-                                            onKeyDown={(e) => e.key === 'Enter' && handleAIGenerate()}
-                                            placeholder="e.g. 'Login flow with 2FA' or 'Sequence diagram for payment processing'"
-                                            className="flex-1 px-4 py-2.5 rounded-lg border border-orange-200 dark:border-orange-500/30 bg-white dark:bg-neutral-950 focus:ring-2 focus:ring-orange-500 outline-none transition-all text-neutral-950 dark:text-white"
-                                        />
-                                        <button
-                                            onClick={handleAIGenerate}
-                                            disabled={isGeneratingAI || !aiPrompt.trim()}
-                                            className="px-4 py-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-bold transition-colors flex items-center gap-2"
-                                        >
-                                            {isGeneratingAI ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
-                                            <span className="hidden sm:inline">Magic</span>
-                                        </button>
-                                    </div>
-                                </div>
 
                                 {/* Manual Code Section */}
                                 <div className="flex-1 flex flex-col gap-2">

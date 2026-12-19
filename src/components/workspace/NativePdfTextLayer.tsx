@@ -15,7 +15,7 @@ export interface NativePdfTextPageLayer {
 
 interface Props {
     pages: NativePdfTextPageLayer[];
-    onSelect: (selection: { elementId: string; documentId: string; filename: string; page: number; text: string }) => void;
+    onSelect?: (selection: { elementId: string; documentId: string; filename: string; page: number; text: string }) => void;
 }
 
 export default function NativePdfTextLayer({ pages, onSelect }: Props) {
@@ -26,7 +26,7 @@ export default function NativePdfTextLayer({ pages, onSelect }: Props) {
         const target = event.target as HTMLElement;
         const page = target.closest<HTMLElement>('[data-native-pdf-text-page]');
         if (!page) return;
-        onSelect({
+        onSelect?.({
             elementId: page.dataset.elementId || '',
             documentId: page.dataset.documentId || '',
             filename: page.dataset.filename || 'PDF',

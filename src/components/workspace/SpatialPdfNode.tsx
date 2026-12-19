@@ -29,7 +29,7 @@ interface Props {
     readOnly?: boolean;
     highlights: SpatialHighlight[];
     onHighlightsChange: (elementId: string, highlights: SpatialHighlight[]) => void;
-    onSelection: (value: { elementId: string; filename: string; selection: PdfSelection } | null) => void;
+    onSelection?: (value: { elementId: string; filename: string; selection: PdfSelection } | null) => void;
     onTextChunks: (elementId: string, chunks: WorkspaceChunk[]) => void;
     onToggleLock: (elementId: string) => void;
     onRemove: (elementId: string) => void;
@@ -148,7 +148,7 @@ export default function SpatialPdfNode({
 
     const handleSelection = (next: PdfSelection) => {
         setSelection(next);
-        onSelection({ elementId, filename, selection: next });
+        onSelection?.({ elementId, filename, selection: next });
     };
 
     const addHighlight = (color: string) => {
@@ -242,7 +242,7 @@ export default function SpatialPdfNode({
                         type="button"
                         onClick={() => {
                             setSelection(null);
-                            onSelection(null);
+                            onSelection?.(null);
                         }}
                         className="text-neutral-400 hover:text-neutral-700"
                         aria-label="Dismiss selection"

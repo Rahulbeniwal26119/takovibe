@@ -52,7 +52,7 @@ Tools that exist in code but are being reconsidered — expose them honestly, do
 
 - **Tasks** (daily task manager).
 - **Playground** (browser code playground for Python/JS/Go/Rust/HTML).
-- **Kumi** (in-reader AI assistant) — may be removed, renamed, or quietly demoted.
+- **Kumi** (AI assistant) — removed from Vellora and Sketch Notes (Dec 2026); still present on articles and in the code playground.
 
 Writing surfaces that remain:
 

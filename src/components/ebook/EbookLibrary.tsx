@@ -281,7 +281,7 @@ export default function EbookLibrary({ onOpen }: Props) {
                         Vellora
                     </h1>
                     <p className="mt-2 max-w-xl text-stone-600 dark:text-stone-400">
-                        Read with a companion. Drop an EPUB or PDF and Kumi will keep your place, highlights, and questions on this device.
+                        Drop an EPUB or PDF and Vellora will keep your place and highlights on this device.
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

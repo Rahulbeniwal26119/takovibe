@@ -13,10 +13,8 @@ import {
     X,
     Maximize,
     Minimize,
-    Sparkles,
     Moon,
     Sun,
-    Languages,
     Highlighter,
     NotebookPen,
     Save,
@@ -32,7 +30,6 @@ import {
     listRemoteHighlights,
     type RemoteEbookHighlight,
 } from '../../lib/ebookApi';
-import ReaderAssistant, { type AssistantSeed } from './ReaderAssistant';
 import SendToNoteDialog from '../notes/SendToNoteDialog';
 import type { EvidenceCapture } from '../../lib/noteEvidenceApi';
 
@@ -73,19 +70,6 @@ const HIGHLIGHT_COLORS: Record<HighlightColor, { label: string; value: string; b
     blue: { label: 'Blue', value: '#93c5fd', button: 'bg-blue-300' },
     pink: { label: 'Pink', value: '#f9a8d4', button: 'bg-pink-300' },
 };
-const TRANSLATION_LANGUAGE_KEY = 'reader_translation_language';
-const TRANSLATION_LANGUAGES = [
-    'Hindi',
-    'Spanish',
-    'French',
-    'German',
-    'Japanese',
-    'Chinese (Simplified)',
-    'Arabic',
-    'Portuguese',
-    'Italian',
-    'Korean',
-];
 
 function applyTheme(rendition: any, theme: ThemeName, fontSize: number) {
     if (!rendition) return;
@@ -202,22 +186,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
     const [sendToNoteOpen, setSendToNoteOpen] = useState(false);
     const [scrubLocation, setScrubLocation] = useState<number | null>(null);
     const selectionWinRef = useRef<Window | null>(null);
-    const translationAbortRef = useRef<AbortController | null>(null);
-    const [translationLanguage, setTranslationLanguage] = useState(() =>
-        typeof localStorage !== 'undefined' ? localStorage.getItem(TRANSLATION_LANGUAGE_KEY) || 'Hindi' : 'Hindi',
-    );
-    const [translationResult, setTranslationResult] = useState('');
-    const [translationLoading, setTranslationLoading] = useState(false);
-    const [translationError, setTranslationError] = useState('');
-    const [assistantOpen, setAssistantOpen] = useState(() =>
-        typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
-    );
-    const [assistantWidth, setAssistantWidth] = useState(380);
-    const [isNarrow, setIsNarrow] = useState(() =>
-        typeof window !== 'undefined' ? window.innerWidth < 1024 : false,
-    );
-    const [assistantSeed, setAssistantSeed] = useState<AssistantSeed | null>(null);
-    const resizingAssistantRef = useRef(false);
     const [pageTurnPhase, setPageTurnPhase] = useState<PageTurnPhase>('idle');
 
     const [theme, setTheme] = useState<ThemeName>(() => {
@@ -270,7 +238,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
             rendition.resize();
             // epub.js clears all views on resize and only redisplays if its
             // internal `location` is set (rendition.js:479). Fullscreen toggles
-            // and Kumi show/hide race that, blanking the page. Redisplay ourselves.
+            // race that, blanking the page. Redisplay ourselves.
             const cfi = rendition.currentLocation?.()?.start?.cfi;
             if (cfi) rendition.display(cfi);
         } catch {
@@ -420,14 +388,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
         else rootRef.current?.requestFullscreen?.();
     };
 
-    const resetTranslation = () => {
-        translationAbortRef.current?.abort();
-        translationAbortRef.current = null;
-        setTranslationResult('');
-        setTranslationLoading(false);
-        setTranslationError('');
-    };
-
     const clearSelection = () => {
         try {
             selectionWinRef.current?.getSelection()?.removeAllRanges();
@@ -435,7 +395,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
         } catch {
             /* ignore */
         }
-        resetTranslation();
         setSelectionText(null);
         setSelectionCfiRange(null);
     };
@@ -457,7 +416,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
 
     // Dismiss the selection popover once the selection is dropped — i.e. the
     // reader points anywhere outside the popover itself. The popover's own
-    // controls (colors, Ask Kumi, language select) keep working because their
+    // controls (highlight colors, Send to Note) keep working because their
     // pointer-downs land inside the popover and are ignored here.
     useEffect(() => {
         if (!selectionText || sendToNoteOpen) return;
@@ -558,62 +517,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
             .catch((error) => console.error('Failed to sync ebook highlight note; keeping local copy.', error));
     };
 
-    const askKumiAboutSelection = () => {
-        if (!selectionText) return;
-        setAssistantSeed({ id: Date.now(), context: selectionText });
-        setAssistantOpen(true);
-        clearSelection();
-    };
-
-    const toggleAssistant = () => setAssistantOpen((open) => !open);
-
-    const translateSelection = async () => {
-        if (!selectionText || translationLoading) return;
-        translationAbortRef.current?.abort();
-        const controller = new AbortController();
-        translationAbortRef.current = controller;
-        setTranslationLoading(true);
-        setTranslationResult('');
-        setTranslationError('');
-
-        try {
-            const response = await fetch('/api/ai/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                signal: controller.signal,
-                body: JSON.stringify({
-                    messages: [
-                        {
-                            role: 'user',
-                            content: `Translate the following passage to ${translationLanguage}. Reply with only the translation:\n\n"${selectionText}"`,
-                        },
-                    ],
-                    article_context: 'The user is translating a selected passage from an EPUB book.',
-                }),
-            });
-            if (!response.ok || !response.body) throw new Error('request failed');
-
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let translated = '';
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                translated += decoder.decode(value, { stream: true });
-                setTranslationResult(translated);
-            }
-        } catch (error) {
-            if ((error as Error).name !== 'AbortError') {
-                setTranslationError('Translation failed. Please try again.');
-            }
-        } finally {
-            if (translationAbortRef.current === controller) {
-                translationAbortRef.current = null;
-                setTranslationLoading(false);
-            }
-        }
-    };
-
     // Clock (Kindle-style), refreshed every 30s
     useEffect(() => {
         const tick = () =>
@@ -630,7 +533,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
         return () => document.removeEventListener('fullscreenchange', onFs);
     }, []);
 
-    // Keep the entire immersive reader, including Kumi, aligned with the book theme.
+    // Keep the entire immersive reader aligned with the book theme.
     useEffect(() => {
         initialSiteDarkRef.current = document.documentElement.classList.contains('dark');
         return () => {
@@ -643,43 +546,8 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
     }, [theme]);
 
     useEffect(() => {
-        localStorage.setItem(TRANSLATION_LANGUAGE_KEY, translationLanguage);
-    }, [translationLanguage]);
-
-    useEffect(() => {
         return () => {
             clearPageTurnTimers();
-            translationAbortRef.current?.abort();
-        };
-    }, []);
-
-    useEffect(() => {
-        const onResize = () => {
-            setIsNarrow(window.innerWidth < 1024);
-            setAssistantWidth((width) => Math.min(width, Math.max(320, window.innerWidth - 560)));
-        };
-        onResize();
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-
-    useEffect(() => {
-        const onMove = (e: MouseEvent) => {
-            if (!resizingAssistantRef.current) return;
-            const maxWidth = Math.max(320, Math.min(560, window.innerWidth - 560));
-            setAssistantWidth(Math.max(320, Math.min(maxWidth, window.innerWidth - e.clientX)));
-        };
-        const onUp = () => {
-            if (!resizingAssistantRef.current) return;
-            resizingAssistantRef.current = false;
-            document.body.style.cursor = '';
-            document.body.style.userSelect = '';
-        };
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onUp);
-        return () => {
-            window.removeEventListener('mousemove', onMove);
-            window.removeEventListener('mouseup', onUp);
         };
     }, []);
 
@@ -732,8 +600,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                     const text = contents?.window?.getSelection()?.toString()?.trim() || '';
                     selectionWinRef.current = contents?.window || null;
                     if (text.length > 1) {
-                        resetTranslation();
-                        setSelectionText(text);
+                                        setSelectionText(text);
                         setSelectionCfiRange(cfiRange);
                     }
                 });
@@ -824,8 +691,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                 };
 
                 rendition.on('relocated', (location: any) => {
-                    resetTranslation();
-                    setSelectionText(null);
+                                setSelectionText(null);
                     setSelectionCfiRange(null);
                     setScrubLocation(null);
                     updateReaderPosition(location);
@@ -935,7 +801,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
     useEffect(() => {
         const id = setTimeout(() => resizeRendition(), 320);
         return () => clearTimeout(id);
-    }, [chromeVisible, assistantOpen, assistantWidth, isNarrow]);
+    }, [chromeVisible]);
 
     const goTo = (href: string) => {
         turnPage('next', () => renditionRef.current?.display(href));
@@ -1018,15 +884,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                     </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                    <button
-                        onClick={toggleAssistant}
-                        className="mr-0.5 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-orange-600 transition-colors hover:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-950/30"
-                        aria-label={assistantOpen ? 'Close reading companion' : 'Open reading companion'}
-                        title={assistantOpen ? 'Close Kumi' : 'Open Kumi'}
-                    >
-                        <Sparkles className="h-4 w-4" />
-                        <span className="hidden sm:inline">Kumi</span>
-                    </button>
                     <ReaderAccountControls compact />
                     <button
                         onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
@@ -1204,8 +1061,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                             }
                         }}
                         onSelect={({ page: selPage, rects, text }) => {
-                            resetTranslation();
-                            setSelectionText(text);
+                                                setSelectionText(text);
                             setSelectionCfiRange(JSON.stringify({ page: selPage, rects }));
                         }}
                         onLoadError={(message) => setLoadError(message)}
@@ -1295,7 +1151,7 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                     )}
                     </footer>
 
-                    {/* Selected passages can be attached to the dedicated reading companion. */}
+                    {/* Selected passages can be highlighted or sent to a note. */}
                     {selectionText && (
                 <div ref={selectionPopoverRef} className="absolute bottom-16 left-1/2 z-40 w-[min(94%,600px)] -translate-x-1/2 rounded-2xl border border-neutral-200 bg-white p-3 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 dark:border-neutral-800 dark:bg-neutral-900">
                     <p className="mb-2 line-clamp-2 border-l-2 border-orange-500 pl-2 text-xs italic text-neutral-500 dark:text-neutral-400">
@@ -1323,39 +1179,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                             Send to Note
                         </button>
                         <button
-                            onClick={askKumiAboutSelection}
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-orange-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-500"
-                        >
-                            <Sparkles className="h-4 w-4" />
-                            Ask Kumi
-                        </button>
-                        <label className="flex h-9 items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
-                            <Languages className="h-4 w-4 shrink-0 text-orange-500" />
-                            <select
-                                value={translationLanguage}
-                                onChange={(event) => {
-                                    resetTranslation();
-                                    setTranslationLanguage(event.target.value);
-                                }}
-                                className="max-w-32 bg-transparent text-xs font-semibold outline-none"
-                                aria-label="Translation language"
-                            >
-                                {TRANSLATION_LANGUAGES.map((language) => (
-                                    <option key={language} value={language}>
-                                        {language}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <button
-                            onClick={translateSelection}
-                            disabled={translationLoading}
-                            className="inline-flex items-center justify-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-700 transition-colors hover:bg-orange-100 disabled:opacity-60 dark:border-orange-900/70 dark:bg-orange-950/40 dark:text-orange-300 dark:hover:bg-orange-950/70"
-                        >
-                            {translationLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
-                            Translate
-                        </button>
-                        <button
                             onClick={clearSelection}
                             className="rounded-lg p-2 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
                             aria-label="Dismiss"
@@ -1363,26 +1186,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                             <X className="h-4 w-4" />
                         </button>
                     </div>
-                    {(translationLoading || translationResult || translationError) && (
-                        <div className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-950">
-                            <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-orange-600 dark:text-orange-400">
-                                <Languages className="h-3.5 w-3.5" />
-                                Translation to {translationLanguage}
-                            </div>
-                            {translationLoading && !translationResult ? (
-                                <div className="flex items-center gap-2 py-1 text-sm text-neutral-500 dark:text-neutral-400">
-                                    <Loader2 className="h-4 w-4 animate-spin text-orange-500" />
-                                    Translating...
-                                </div>
-                            ) : translationError ? (
-                                <p className="text-sm text-red-600 dark:text-red-400">{translationError}</p>
-                            ) : (
-                                <p className="max-h-40 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-neutral-700 dark:text-neutral-200">
-                                    {translationResult}
-                                </p>
-                            )}
-                        </div>
-                    )}
                 </div>
                     )}
 
@@ -1522,42 +1325,6 @@ export default function EbookReaderView({ bookId, onClose }: Props) {
                 </div>
                     )}
                 </section>
-
-                {assistantOpen && !isNarrow && (
-                    <>
-                        <div
-                            className="group relative z-30 w-1 shrink-0 cursor-col-resize bg-neutral-200 transition-colors hover:bg-orange-500 dark:bg-neutral-800"
-                            onMouseDown={(e) => {
-                                e.preventDefault();
-                                resizingAssistantRef.current = true;
-                                document.body.style.cursor = 'col-resize';
-                                document.body.style.userSelect = 'none';
-                            }}
-                            aria-label="Resize reading companion"
-                        >
-                            <span className="absolute left-1/2 top-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neutral-400 group-hover:bg-white" />
-                        </div>
-                        <div className="relative z-20 h-full shrink-0" style={{ width: assistantWidth }}>
-                            <ReaderAssistant
-                                bookTitle={title}
-                                seed={assistantSeed}
-                                onClose={() => setAssistantOpen(false)}
-                            />
-                        </div>
-                    </>
-                )}
-
-                {assistantOpen && isNarrow && (
-                    <div className="absolute inset-0 z-50 flex justify-end bg-neutral-950/35 backdrop-blur-sm">
-                        <div className="h-full w-[min(92vw,400px)] shadow-2xl">
-                            <ReaderAssistant
-                                bookTitle={title}
-                                seed={assistantSeed}
-                                onClose={() => setAssistantOpen(false)}
-                            />
-                        </div>
-                    </div>
-                )}
 
                 <SendToNoteDialog
                     open={sendToNoteOpen}
